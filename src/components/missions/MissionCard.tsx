@@ -19,6 +19,7 @@ interface MissionCardProps {
   mission: Mission;
   onPressHero?: (heroId: number) => void;
   onPressEdit?: (missionId: number) => void;
+  onPressDelete?: (missionId: number, missionTitle: string) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,6 +27,7 @@ export const MissionCard: React.FC<MissionCardProps> = ({
   mission,
   onPressHero,
   onPressEdit,
+  onPressDelete,
   style,
 }) => {
   const [heroImageError, setHeroImageError] = useState(false);
@@ -82,7 +84,16 @@ export const MissionCard: React.FC<MissionCardProps> = ({
               activeOpacity={0.7}
             >
               <Ionicons name="create-outline" size={14} color={colors.primary} />
-              <Text style={styles.editButtonText}>EDIT</Text>
+            </TouchableOpacity>
+          )}
+
+          {onPressDelete && (
+            <TouchableOpacity
+              style={[styles.editButton, { borderColor: colors.danger }]}
+              onPress={() => onPressDelete(mission.id, mission.titulo)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="trash-outline" size={14} color={colors.danger} />
             </TouchableOpacity>
           )}
         </View>
@@ -247,8 +258,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    padding: 6,
     borderWidth: 1,
     borderColor: colors.primary,
     borderRadius: 4,

@@ -6,6 +6,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -18,21 +19,41 @@ import { ErrorMessage } from '../../components/common/ErrorMessage';
 import { HudInput } from '../../components/common/HudInput';
 
 export const LoginScreen: React.FC = () => {
-  const { login, isLoading, error, clearError } = useAuth();
+  const { login, register, isLoading, error, clearError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [isRegistering, setIsRegistering] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const handleLogin = async () => {
     setLocalError(null);
     clearError();
 
-    if (!email.trim() || !password) {
-      setLocalError('Credenciales inválidas o incompletas.');
-      return;
+    if (isRegistering) {
+      if (!name.trim() || !email.trim() || !password || !passwordConfirm) {
+        setLocalError('All fields are required for registration.');
+        return;
+      }
+      if (password !== passwordConfirm) {
+        setLocalError('Passwords do not match.');
+        return;
+      }
+      await register({
+        nombre: name,
+        email,
+        password,
+        password_confirmation: passwordConfirm,
+        rol: 'CONSULTA'
+      });
+    } else {
+      if (!email.trim() || !password) {
+        setLocalError('Credenciales inválidas o incompletas.');
+        return;
+      }
+      await login(email, password);
     }
-
-    await login(email, password);
   };
 
   const displayError = localError || error;
@@ -56,7 +77,9 @@ export const LoginScreen: React.FC = () => {
             <View style={styles.headerSection}>
               <MaterialIcons name="all-inclusive" size={60} color={colors.text} style={styles.logoIcon} />
               <Text style={styles.title}>HEROS ORG.</Text>
-              <Text style={styles.subtitle}>AUTHENTICATION GATEWAY</Text>
+              <Text style={styles.subtitle}>
+                {isRegistering ? 'NEW OPERATOR REGISTRATION' : 'AUTHENTICATION GATEWAY'}
+              </Text>
             </View>
 
             {/* Error Message */}
@@ -69,6 +92,22 @@ export const LoginScreen: React.FC = () => {
 
             {/* Form Fields */}
             <View style={styles.formContainer}>
+              {isRegistering && (
+                <View style={styles.inputGroup}>
+                  <View style={styles.labelContainer}>
+                    <MaterialIcons name="person" size={14} color={colors.primary} />
+                    <Text style={styles.label}>OPERATOR_NAME</Text>
+                  </View>
+                  <HudInput
+                    value={name}
+                    onChangeText={setName}
+                    placeholder="ENTER FULL NAME"
+                    autoCapitalize="words"
+                    editable={!isLoading}
+                  />
+                </View>
+              )}
+
               <View style={styles.inputGroup}>
                 <View style={styles.labelContainer}>
                   <MaterialIcons name="badge" size={14} color={colors.primary} />
@@ -97,11 +136,27 @@ export const LoginScreen: React.FC = () => {
                   editable={!isLoading}
                 />
               </View>
+
+              {isRegistering && (
+                <View style={styles.inputGroup}>
+                  <View style={styles.labelContainer}>
+                    <MaterialIcons name="lock-reset" size={14} color={colors.primary} />
+                    <Text style={styles.label}>CONFIRM_PASSCODE</Text>
+                  </View>
+                  <HudInput
+                    value={passwordConfirm}
+                    onChangeText={setPasswordConfirm}
+                    placeholder="••••••••••••"
+                    secureTextEntry
+                    editable={!isLoading}
+                  />
+                </View>
+              )}
             </View>
 
             {/* Submit Action */}
             <HudButton
-              title="INITIATE_PROTOCOL"
+              title={isRegistering ? 'REGISTER_OPERATOR' : 'INITIATE_PROTOCOL'}
               onPress={handleLogin}
               loading={isLoading}
               variant="primary"
@@ -109,6 +164,23 @@ export const LoginScreen: React.FC = () => {
               style={styles.loginButton}
               icon={<MaterialIcons name="arrow-forward" size={20} color={colors.backgroundDark} />}
             />
+
+            {/* Toggle Register/Login */}
+            <TouchableOpacity 
+              style={styles.toggleContainer}
+              onPress={() => {
+                setIsRegistering(!isRegistering);
+                setLocalError(null);
+                clearError();
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.toggleText}>
+                {isRegistering 
+                  ? 'EXISTING_OPERATOR? INITIALIZE_LOGIN' 
+                  : 'NEW_OPERATOR? REQUEST_ACCESS (CONSULTA)'}
+              </Text>
+            </TouchableOpacity>
           </HudCard>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -191,5 +263,18 @@ const styles = StyleSheet.create({
   },
   loginButton: {
     width: '100%',
+  },
+  toggleContainer: {
+    marginTop: 20,
+    alignItems: 'center',
+    padding: 8,
+  },
+  toggleText: {
+    fontFamily: typography.fontFamily.mono,
+    fontSize: 10,
+    color: colors.primaryMuted,
+    textDecorationLine: 'underline',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
 });

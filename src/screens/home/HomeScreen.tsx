@@ -161,6 +161,7 @@ export const HomeScreen: React.FC = () => {
   };
 
   const isAdmin = user?.rol === 'ADMIN';
+  const { logout } = useAuth();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -187,6 +188,15 @@ export const HomeScreen: React.FC = () => {
               System Status: <Text style={{ color: colors.primary, fontWeight: 'bold' }}>OPTIMAL</Text>
             </Text>
           </View>
+
+          <TouchableOpacity 
+            style={styles.logoutButton}
+            onPress={logout}
+            activeOpacity={0.7}
+          >
+            <MaterialIcons name="power-settings-new" size={14} color={colors.danger} />
+            <Text style={styles.logoutText}>LOG OUT</Text>
+          </TouchableOpacity>
         </HudCard>
 
         {/* Technical Metrics Grid */}
@@ -271,15 +281,17 @@ export const HomeScreen: React.FC = () => {
             <MaterialIcons name="trending-up" size={16} color={colors.primary} />
             <Text style={styles.chartTitle}>OPERATION TRENDS</Text>
           </View>
-          <LineChart
-            data={lineChartData}
-            width={screenWidth - 64}
-            height={200}
-            chartConfig={chartConfig}
-            bezier
-            style={styles.chartStyle}
-            withInnerLines={false}
-          />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <LineChart
+              data={lineChartData}
+              width={Math.max(screenWidth - 64, lineChartData.labels.length * 60)}
+              height={200}
+              chartConfig={chartConfig}
+              bezier
+              style={styles.chartStyle}
+              withInnerLines={false}
+            />
+          </ScrollView>
         </HudCard>
 
         <HudCard style={styles.chartCard}>
@@ -413,6 +425,26 @@ const styles = StyleSheet.create({
     color: colors.primaryMuted,
     textTransform: 'uppercase',
   },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginTop: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 61, 113, 0.3)',
+    backgroundColor: 'rgba(255, 61, 113, 0.1)',
+  },
+  logoutText: {
+    fontFamily: typography.fontFamily.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.text,
+    marginLeft: 6,
+    letterSpacing: 1,
+  },
   metricsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -446,7 +478,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     color: colors.text,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginTop: 8,
   },
   metricBarBg: {
     height: 4,

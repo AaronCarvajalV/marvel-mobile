@@ -7,6 +7,7 @@ import {
   RefreshControl,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -59,6 +60,28 @@ export const MissionsScreen: React.FC = () => {
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchMissions();
+  };
+
+  const handleDelete = (missionId: number, missionTitle: string) => {
+    Alert.alert(
+      'TERMINATE PROTOCOL',
+      `Are you sure you want to delete mission: ${missionTitle}? This action cannot be reversed.`,
+      [
+        { text: 'CANCEL', style: 'cancel' },
+        { 
+          text: 'TERMINATE', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await missionsApi.deleteMission(missionId);
+              fetchMissions();
+            } catch (err: any) {
+              Alert.alert('SYSTEM ERROR', err.message || 'Failed to delete mission');
+            }
+          }
+        }
+      ]
+    );
   };
 
   const filteredMissions = useMemo(() => {
@@ -206,6 +229,7 @@ export const MissionsScreen: React.FC = () => {
               mission={item}
               onPressHero={handleHeroPress}
               onPressEdit={isAdmin ? (id: number) => navigation.navigate('MissionForm', { missionId: id }) : undefined}
+              onPressDelete={isAdmin ? handleDelete : undefined}
             />
           )}
           contentContainerStyle={styles.listContent}
